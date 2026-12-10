@@ -1,0 +1,794 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101820">
+<title>AS RIDING - Highway Motorcycle Adventure</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ overflow:hidden;
+ background:#101820;
+ color:white;
+ font-family:Arial,Helvetica,sans-serif;
+ touch-action:none;
+}
+button,select{font-family:inherit;cursor:pointer}
+.screen{
+ position:fixed;inset:0;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;
+ background:linear-gradient(150deg,#101820,#31505a);
+ padding:18px;z-index:5;
+}
+h1{
+ color:#f5bd50;
+ font-size:clamp(36px,8vw,65px);
+ letter-spacing:4px;margin:5px;
+}
+h2{margin:8px}
+.subtitle{color:#d1dce0;letter-spacing:2px}
+.bikes{
+ display:flex;gap:12px;flex-wrap:wrap;
+ justify-content:center;margin:20px 0;
+}
+.bike{
+ width:145px;padding:16px 10px;
+ background:#253b49;color:white;
+ border:2px solid #657b83;border-radius:14px;
+}
+.bike.selected{
+ border-color:#ffc64d;
+ background:#40545a;
+}
+.bike .emoji{display:block;font-size:48px;margin-bottom:8px}
+.primary{
+ background:#e9b54a;color:#1b252a;
+ border:0;border-radius:10px;
+ padding:15px 32px;font-size:17px;font-weight:bold;
+}
+#game{display:none;position:fixed;inset:0}
+canvas{width:100%;height:100%;display:block}
+#hud{display:none;position:fixed;inset:0;pointer-events:none}
+.top{
+ display:flex;justify-content:space-between;
+ align-items:flex-start;padding:12px;gap:8px;
+}
+.info{
+ background:#101820d9;border:1px solid #ffffff50;
+ padding:10px 14px;border-radius:12px;
+}
+#speed{font-size:29px;color:#ffc34d;font-weight:900}
+.small{font-size:10px;color:#cbd9df}
+#camera{
+ pointer-events:auto;background:#243a46;color:white;
+ border:1px solid #ffffff50;border-radius:8px;padding:10px;
+}
+#controls{
+ position:absolute;bottom:20px;left:0;right:0;
+ display:flex;justify-content:center;gap:12px;
+ pointer-events:auto;padding:0 10px;
+}
+.control{
+ flex:1;max-width:150px;height:68px;
+ border-radius:14px;color:white;font-weight:900;
+ font-size:13px;border:1px solid #ffffff45;
+ touch-action:none;user-select:none;
+}
+#accel{background:#167b46}
+#brake{background:#ad7926}
+#sudden{background:#b72e2e}
+#over{display:none}
+#over h2{font-size:42px;color:#ff6868}
+#environment{font-size:12px}
+#speedbar{
+ position:absolute;left:50%;bottom:105px;
+ transform:translateX(-50%);
+ width:130px;text-align:center;
+ background:#101820bb;border-radius:20px;padding:7px;
+ font-size:11px;
+}
+@media(max-width:500px){
+ .bike{width:100px;padding:10px 5px;font-size:11px}
+ .bike .emoji{font-size:34px}
+ .control{height:62px;font-size:10px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- MAIN DASHBOARD -->
+<div id="garage" class="screen">
+ <h1>AS RIDING</h1>
+ <div class="subtitle">HIGHWAY MOTORCYCLE ADVENTURE</div>
+ <h3>SELECT YOUR VEHICLE</h3>
+
+ <div class="bikes">
+  <button class="bike selected" data-bike="Scooty">
+   <span class="emoji">🛵</span>
+   TVS SCOOTY
+  </button>
+  <button class="bike" data-bike="Enfield">
+   <span class="emoji">🏍️</span>
+   ROYAL ENFIELD
+  </button>
+  <button class="bike" data-bike="KTM">
+   <span class="emoji">🏍️</span>
+   KTM
+  </button>
+ </div>
+
+ <h3>CAMERA SELECTION</h3>
+ <select id="startCamera" style="padding:12px;border-radius:8px">
+  <option value="third">Third Person Camera</option>
+  <option value="first">First Person Camera</option>
+ </select>
+
+ <br>
+ <button class="primary" id="start">START RIDE</button>
+ <p class="small">MAXIMUM SPEED: 180 KM/H</p>
+</div>
+
+<!-- GAME -->
+<div id="game">
+ <canvas id="canvas"></canvas>
+</div>
+
+<!-- GAME HUD -->
+<div id="hud">
+ <div class="top">
+  <div class="info">
+   <div id="speed">0</div>
+   <div class="small">KM/H</div>
+  </div>
+
+  <div class="info">
+   <div id="environment">CITY HIGHWAY</div>
+   <div class="small" id="bikeName">MOTORCYCLE</div>
+  </div>
+
+  <button id="camera">THIRD PERSON</button>
+ </div>
+
+ <div id="speedbar">MAX 180 KM/H</div>
+
+ <div id="controls">
+  <button class="control" id="accel">▲<br>ACCELERATE</button>
+  <button class="control" id="brake">▼<br>BRAKE</button>
+  <button class="control" id="sudden">■<br>SUDDEN BRAKE</button>
+ </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="over" class="screen">
+ <h1>AS RIDING</h1>
+ <h2>GAME OVER</h2>
+ <p>YOUR MOTORCYCLE COLLIDED WITH TRAFFIC.</p>
+ <button class="primary" id="restart">RESTART RIDE</button>
+ <button id="home" style="padding:12px;margin-top:12px;border-radius:8px">
+  MAIN MENU
+ </button>
+</div>
+
+<script>
+"use strict";
+
+/* =========================
+   AS RIDING GAME ENGINE
+========================= */
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+let W=0,H=0,DPR=1;
+
+function resize(){
+ W=innerWidth;
+ H=innerHeight;
+ DPR=Math.min(devicePixelRatio||1,2);
+ canvas.width=W*DPR;
+ canvas.height=H*DPR;
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener("resize",resize);
+resize();
+
+/* GAME VARIABLES */
+
+let selectedBike="Scooty";
+let camera="third";
+let speed=0;
+let distance=0;
+let roadMove=0;
+let playerLane=0;
+let vehicles=[];
+let environment="CITY";
+let environmentTimer=0;
+let spawnTimer=0;
+let gameRunning=false;
+let lastTime=0;
+
+const environments=[
+ "CITY","RURAL","FOREST","DESERT"
+];
+
+const vehicleTypes=[
+ "CAR","TRUCK","BUS"
+];
+
+const vehicleColors=[
+ "#d94b3e","#e5e5e5","#396d9c",
+ "#c5a33e","#545d61"
+];
+
+const input={
+ accel:false,
+ brake:false,
+ sudden:false
+};
+
+/* VEHICLE SELECTION */
+
+document.querySelectorAll(".bike").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".bike").forEach(b=>
+   b.classList.remove("selected")
+  );
+  button.classList.add("selected");
+  selectedBike=button.dataset.bike;
+ });
+});
+
+/* TOUCH CONTROLS */
+
+function setupControl(id,key){
+ const button=document.getElementById(id);
+
+ button.addEventListener("pointerdown",event=>{
+  event.preventDefault();
+  input[key]=true;
+  button.setPointerCapture(event.pointerId);
+ });
+
+ const release=()=>{
+  input[key]=false;
+ };
+
+ button.addEventListener("pointerup",release);
+ button.addEventListener("pointercancel",release);
+ button.addEventListener("lostpointercapture",release);
+}
+
+setupControl("accel","accel");
+setupControl("brake","brake");
+setupControl("sudden","sudden");
+
+/* KEYBOARD CONTROLS */
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")
+  input.accel=true;
+
+ if(e.key==="ArrowDown"||e.key==="s")
+  input.brake=true;
+
+ if(e.key===" "||e.key==="Shift")
+  input.sudden=true;
+});
+
+document.addEventListener("keyup",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")
+  input.accel=false;
+
+ if(e.key==="ArrowDown"||e.key==="s")
+  input.brake=false;
+
+ if(e.key===" "||e.key==="Shift")
+  input.sudden=false;
+});
+
+/* START AND RESTART */
+
+function startGame(){
+
+ camera=document.getElementById("startCamera").value;
+
+ speed=0;
+ distance=0;
+ roadMove=0;
+ playerLane=0;
+
+ vehicles=[];
+ environment="CITY";
+ environmentTimer=0;
+ spawnTimer=1;
+
+ input.accel=false;
+ input.brake=false;
+ input.sudden=false;
+
+ gameRunning=true;
+
+ document.getElementById("garage").style.display="none";
+ document.getElementById("over").style.display="none";
+ document.getElementById("game").style.display="block";
+ document.getElementById("hud").style.display="block";
+
+ document.getElementById("bikeName").textContent=
+ selectedBike.toUpperCase();
+
+ updateCameraLabel();
+}
+
+document.getElementById("start").onclick=startGame;
+document.getElementById("restart").onclick=startGame;
+
+document.getElementById("home").onclick=()=>{
+ gameRunning=false;
+ document.getElementById("over").style.display="none";
+ document.getElementById("hud").style.display="none";
+ document.getElementById("game").style.display="none";
+ document.getElementById("garage").style.display="flex";
+};
+
+/* CAMERA */
+
+function updateCameraLabel(){
+ document.getElementById("camera").textContent=
+ camera==="third"?"THIRD PERSON":"FIRST PERSON";
+}
+
+document.getElementById("camera").onclick=()=>{
+ camera=camera==="third"?"first":"third";
+ updateCameraLabel();
+};
+
+/* DRAWING UTILITIES */
+
+function polygon(points,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+
+ points.forEach((p,i)=>{
+  if(i===0)ctx.moveTo(p[0],p[1]);
+  else ctx.lineTo(p[0],p[1]);
+ });
+
+ ctx.closePath();
+ ctx.fill();
+}
+
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,w,h);
+}
+
+/* BACKGROUND */
+
+function drawBackground(){
+
+ let sky=ctx.createLinearGradient(0,0,0,H*.6);
+
+ if(environment==="DESERT"){
+  sky.addColorStop(0,"#e5a15d");
+  sky.addColorStop(1,"#f1d5a1");
+ }else{
+  sky.addColorStop(0,"#68b6d0");
+  sky.addColorStop(1,"#d9d5a9");
+ }
+
+ rect(0,0,W,H,sky);
+
+ let ground={
+  CITY:"#7a8988",
+  RURAL:"#78a957",
+  FOREST:"#285c39",
+  DESERT:"#c59b5d"
+ }[environment];
+
+ rect(0,H*.48,W,H*.52,ground);
+
+ /* CITY */
+
+ if(environment==="CITY"){
+
+  for(let i=0;i<20;i++){
+
+   let x=i*W/19;
+   let bh=65+(i*43%135);
+
+   rect(
+    x,H*.48-bh,W/20,bh,
+    ["#677b82","#a08c78","#69726d"][i%3]
+   );
+
+   for(let y=H*.48-bh+12;y<H*.48-10;y+=23){
+    rect(x+8,y,6,9,"#f3d98b");
+    rect(x+22,y,6,9,"#f3d98b");
+   }
+  }
+ }
+
+ /* RURAL */
+
+ if(environment==="RURAL"){
+
+  for(let i=0;i<16;i++){
+
+   let x=i*W/15;
+
+   ctx.fillStyle="#477638";
+   ctx.beginPath();
+   ctx.arc(x,H*.45,22,0,Math.PI*2);
+   ctx.fill();
+
+   rect(x-4,H*.45,8,30,"#62432c");
+  }
+ }
+
+ /* FOREST */
+
+ if(environment==="FOREST"){
+
+  for(let i=0;i<30;i++){
+
+   let x=i*W/29;
+
+   polygon([
+    [x,H*.12],
+    [x-35,H*.49],
+    [x+35,H*.49]
+   ],i%2?"#174a2c":"#286a3c");
+
+   rect(x-4,H*.43,8,45,"#563b28");
+  }
+ }
+
+ /* DESERT */
+
+ if(environment==="DESERT"){
+
+  for(let i=0;i<8;i++){
+
+   ctx.fillStyle="#b78a50";
+   ctx.beginPath();
+
+   ctx.ellipse(
+    i*W/7,H*.48,
+    90,25,0,0,Math.PI*2
+   );
+
+   ctx.fill();
+  }
+ }
+}
+
+/* HIGHWAY */
+
+function drawRoad(){
+
+ const horizon=H*.48;
+ const bottom=H*1.15;
+ const cx=W/2;
+
+ polygon([
+  [cx-W*.08,horizon],
+  [cx+W*.08,horizon],
+  [cx+W*.49,bottom],
+  [cx-W*.49,bottom]
+ ],"#44494c");
+
+ for(let i=0;i<18;i++){
+
+  let z=((i/18+roadMove)%1);
+
+  let y=horizon+z*z*(bottom-horizon);
+  let width=W*(.08+.41*z);
+
+  if(i%2===0){
+   rect(cx-2,y,4,3+z*25,"#f4e7c6");
+  }
+
+  rect(cx-width-3,y,4+z*4,4+z*12,"#e8d9ae");
+  rect(cx+width,y,4+z*4,4+z*12,"#e8d9ae");
+ }
+}
+
+/* TRAFFIC VEHICLES */
+
+function drawCar(x,y,s,color){
+
+ rect(x-19*s,y-10*s,38*s,13*s,"#171a1c");
+
+ polygon([
+  [x-19*s,y-10*s],
+  [x-13*s,y-28*s],
+  [x+11*s,y-28*s],
+  [x+19*s,y-10*s]
+ ],color);
+
+ rect(x-10*s,y-25*s,19*s,10*s,"#a6ced8");
+
+ rect(x-16*s,y,8*s,8*s,"#151515");
+ rect(x+9*s,y,8*s,8*s,"#151515");
+}
+
+function drawTruck(x,y,s){
+
+ rect(x-24*s,y-47*s,48*s,48*s,"#b7b7b0");
+ rect(x-22*s,y-19*s,44*s,18*s,"#396d8a");
+ drawCar(x,y,s,"#aaa9a3");
+}
+
+function drawBus(x,y,s){
+
+ rect(x-25*s,y-50*s,50*s,51*s,"#e0b84f");
+
+ for(let i=0;i<4;i++){
+  rect(x-20*s+i*11*s,y-43*s,8*s,15*s,"#9bc8d1");
+ }
+
+ rect(x-19*s,y-5*s,10*s,9*s,"#171717");
+ rect(x+10*s,y-5*s,10*s,9*s,"#171717");
+}
+
+function drawTraffic(){
+
+ vehicles.forEach(v=>{
+
+  let z=v.z;
+
+  let y=H*.48+z*z*H*.60;
+
+  let x=W/2+v.lane*W*(.07+.40*z);
+
+  let s=.25+z*1.15;
+
+  if(v.type==="TRUCK"){
+   drawTruck(x,y,s);
+  }else if(v.type==="BUS"){
+   drawBus(x,y,s);
+  }else{
+   drawCar(x,y,s,v.color);
+  }
+ });
+}
+
+/* MOTORCYCLE */
+
+function drawBike(){
+
+ let x=W/2+playerLane*W*.29;
+ let y=H*.84;
+
+ let s=Math.min(W/600,1.1);
+
+ if(camera==="first"){
+
+  /* FIRST PERSON COCKPIT */
+
+  polygon([
+   [W*.23,H],
+   [W*.32,H*.83],
+   [W*.68,H*.83],
+   [W*.77,H]
+  ],"#20292c");
+
+  ctx.strokeStyle="#aaa";
+  ctx.lineWidth=12;
+  ctx.beginPath();
+
+  ctx.moveTo(W*.29,H*.87);
+  ctx.lineTo(W*.12,H*.79);
+
+  ctx.moveTo(W*.71,H*.87);
+  ctx.lineTo(W*.88,H*.79);
+
+  ctx.stroke();
+
+  rect(W*.46,H*.89,W*.08,8,"#d9b24a");
+  rect(W*.46,H*.925,W*.08,25,"#111");
+
+  return;
+ }
+
+ /* THIRD PERSON MOTORCYCLE */
+
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(s,s);
+
+ [-22,22].forEach(wx=>{
+
+  ctx.fillStyle="#171717";
+  ctx.beginPath();
+  ctx.arc(wx,0,17,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle="#aaa";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.arc(wx,0,11,0,Math.PI*2);
+  ctx.stroke();
+ });
+
+ let color=
+ selectedBike==="KTM"?"#ed7820":
+ selectedBike==="Enfield"?"#315a44":"#d2d5d1";
+
+ ctx.strokeStyle=color;
+ ctx.lineWidth=6;
+ ctx.beginPath();
+
+ ctx.moveTo(-22,0);
+ ctx.lineTo(-7,-25);
+ ctx.lineTo(22,0);
+ ctx.lineTo(-22,0);
+ ctx.stroke();
+
+ rect(-9,-42,19,25,color);
+
+ ctx.fillStyle="#252a2c";
+ ctx.beginPath();
+ ctx.arc(0,-49,10,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+/* RANDOM ENVIRONMENT CHANGE */
+
+function changeEnvironment(){
+
+ let choices=environments.filter(e=>e!==environment);
+
+ environment=choices[
+  Math.floor(Math.random()*choices.length)
+ ];
+
+ document.getElementById("environment").textContent=
+ environment+" HIGHWAY";
+}
+
+/* SPAWN TRAFFIC */
+
+function spawnVehicle(){
+
+ let lanes=[-.7,-.35,.35,.7];
+
+ let lane=lanes[Math.floor(Math.random()*lanes.length)];
+
+ let type=vehicleTypes[
+  Math.floor(Math.random()*vehicleTypes.length)
+ ];
+
+ let color=vehicleColors[
+  Math.floor(Math.random()*vehicleColors.length)
+ ];
+
+ vehicles.push({
+  lane:lane,
+  z:0,
+  type:type,
+  color:color
+ });
+}
+
+/* GAME OVER */
+
+function endGame(){
+
+ gameRunning=false;
+ speed=0;
+
+ input.accel=false;
+ input.brake=false;
+ input.sudden=false;
+
+ document.getElementById("over").style.display="flex";
+}
+
+/* GAME UPDATE */
+
+function update(dt){
+
+ if(!gameRunning)return;
+
+ /* SPEED */
+
+ if(input.accel){
+  speed=Math.min(180,speed+75*dt);
+ }else{
+  speed=Math.max(45,speed-13*dt);
+ }
+
+ if(input.brake){
+  speed=Math.max(0,speed-75*dt);
+ }
+
+ if(input.sudden){
+  speed=Math.max(0,speed-240*dt);
+ }
+
+ distance+=speed*dt/3.6;
+
+ roadMove=(roadMove+dt*(speed/55))%1;
+
+ /* RANDOM ENVIRONMENTS */
+
+ environmentTimer+=dt;
+
+ if(environmentTimer>18){
+  changeEnvironment();
+  environmentTimer=0;
+ }
+
+ /* VEHICLE GENERATION */
+
+ spawnTimer-=dt;
+
+ if(spawnTimer<=0){
+  spawnVehicle();
+  spawnTimer=1.2+Math.random()*1.4;
+ }
+
+ /* TRAFFIC MOVEMENT AND COLLISION */
+
+ vehicles.forEach(v=>{
+
+  v.z+=dt*(.08+speed/380);
+
+  if(
+   v.z>.80 &&
+   v.z<1.02 &&
+   Math.abs(v.lane-playerLane)<.30
+  ){
+   endGame();
+  }
+ });
+
+ vehicles=vehicles.filter(v=>v.z<1.15);
+
+ /* HUD */
+
+ document.getElementById("speed").textContent=
+ Math.round(speed);
+}
+
+/* RENDER */
+
+function render(){
+
+ drawBackground();
+ drawRoad();
+ drawTraffic();
+ drawBike();
+}
+
+/* MAIN LOOP */
+
+function loop(time){
+
+ let dt=Math.min((time-lastTime)/1000||0,.04);
+
+ lastTime=time;
+
+ if(document.getElementById("game").style.display==="block"){
+  update(dt);
+  render();
+ }
+
+ requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
