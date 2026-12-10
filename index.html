@@ -1,10 +1,9 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101820">
 <title>AS RIDING - Highway Motorcycle Adventure</title>
 
@@ -15,134 +14,198 @@ body{
  overflow:hidden;
  background:#101820;
  color:white;
- font-family:Arial,Helvetica,sans-serif;
+ font-family:Arial,sans-serif;
  touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
 }
-button,select{font-family:inherit;cursor:pointer}
+button,select{font:inherit;cursor:pointer}
 .screen{
  position:fixed;inset:0;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;text-align:center;
- background:linear-gradient(150deg,#101820,#31505a);
- padding:18px;z-index:5;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ text-align:center;
+ padding:18px;
+ background:linear-gradient(145deg,#101820,#31505a);
+ z-index:5;
 }
 h1{
  color:#f5bd50;
- font-size:clamp(36px,8vw,65px);
- letter-spacing:4px;margin:5px;
+ font-size:clamp(38px,9vw,68px);
+ letter-spacing:4px;
+ margin:8px;
 }
-h2{margin:8px}
-.subtitle{color:#d1dce0;letter-spacing:2px}
+.subtitle{letter-spacing:3px;color:#d2e0e5}
 .bikes{
- display:flex;gap:12px;flex-wrap:wrap;
- justify-content:center;margin:20px 0;
+ display:flex;gap:12px;
+ justify-content:center;flex-wrap:wrap;
+ margin:20px 0;
 }
 .bike{
- width:145px;padding:16px 10px;
- background:#253b49;color:white;
- border:2px solid #657b83;border-radius:14px;
+ width:145px;
+ padding:14px 8px;
+ border-radius:13px;
+ border:2px solid #637984;
+ background:#253b49;
+ color:white;
 }
 .bike.selected{
- border-color:#ffc64d;
- background:#40545a;
+ border-color:#ffc34d;
+ background:#435963;
 }
-.bike .emoji{display:block;font-size:48px;margin-bottom:8px}
+.emoji{display:block;font-size:42px;margin-bottom:8px}
 .primary{
- background:#e9b54a;color:#1b252a;
+ background:#f0bd51;color:#18242b;
+ padding:14px 35px;
  border:0;border-radius:10px;
- padding:15px 32px;font-size:17px;font-weight:bold;
+ font-size:17px;font-weight:bold;
+}
+select{
+ padding:12px;
+ border-radius:8px;
+ background:#fff;
+ color:#111;
 }
 #game{display:none;position:fixed;inset:0}
 canvas{width:100%;height:100%;display:block}
-#hud{display:none;position:fixed;inset:0;pointer-events:none}
+#hud{
+ display:none;position:fixed;inset:0;
+ pointer-events:none;
+}
 .top{
  display:flex;justify-content:space-between;
- align-items:flex-start;padding:12px;gap:8px;
+ align-items:flex-start;gap:6px;
+ padding:10px;
 }
 .info{
- background:#101820d9;border:1px solid #ffffff50;
- padding:10px 14px;border-radius:12px;
+ background:#101820df;
+ border:1px solid #ffffff45;
+ border-radius:10px;
+ padding:8px 12px;
 }
-#speed{font-size:29px;color:#ffc34d;font-weight:900}
+#speed{
+ font-size:29px;
+ color:#ffc34d;
+ font-weight:900;
+}
 .small{font-size:10px;color:#cbd9df}
-#camera{
- pointer-events:auto;background:#243a46;color:white;
- border:1px solid #ffffff50;border-radius:8px;padding:10px;
-}
-#controls{
- position:absolute;bottom:20px;left:0;right:0;
- display:flex;justify-content:center;gap:12px;
- pointer-events:auto;padding:0 10px;
-}
-.control{
- flex:1;max-width:150px;height:68px;
- border-radius:14px;color:white;font-weight:900;
- font-size:13px;border:1px solid #ffffff45;
- touch-action:none;user-select:none;
-}
-#accel{background:#167b46}
-#brake{background:#ad7926}
-#sudden{background:#b72e2e}
-#over{display:none}
-#over h2{font-size:42px;color:#ff6868}
-#environment{font-size:12px}
-#speedbar{
- position:absolute;left:50%;bottom:105px;
- transform:translateX(-50%);
- width:130px;text-align:center;
- background:#101820bb;border-radius:20px;padding:7px;
+#environment{font-size:12px;font-weight:bold}
+#camera,#motion{
+ pointer-events:auto;
+ border:1px solid #ffffff50;
+ background:#253d49;
+ color:white;
+ padding:9px 7px;
+ border-radius:8px;
  font-size:11px;
 }
-@media(max-width:500px){
- .bike{width:100px;padding:10px 5px;font-size:11px}
- .bike .emoji{font-size:34px}
- .control{height:62px;font-size:10px}
+#controls{
+ position:absolute;
+ bottom:12px;
+ left:0;right:0;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:6px;
+ padding:0 5px;
+ pointer-events:auto;
+}
+.control{
+ flex:1;
+ max-width:120px;
+ height:65px;
+ border:1px solid #ffffff55;
+ border-radius:12px;
+ color:white;
+ font-size:11px;
+ font-weight:bold;
+ touch-action:none;
+}
+#left{background:#35617d}
+#right{background:#35617d}
+#accel{background:#167b46}
+#brake{background:#a77b27}
+#sudden{background:#b52d2d}
+#horn{background:#2365a3}
+#controls button:active{filter:brightness(1.4)}
+#over{display:none}
+#over h2{color:#ff6969;font-size:42px}
+#over button{margin:8px}
+#distance{
+ position:absolute;
+ top:76px;right:12px;
+ background:#101820bb;
+ padding:7px 10px;
+ border-radius:8px;
+ font-size:11px;
+}
+@media(max-width:400px){
+ .bike{width:95px;font-size:10px}
+ .emoji{font-size:32px}
+ .control{height:60px;font-size:9px}
+ #controls{gap:4px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- MAIN DASHBOARD -->
-<div id="garage" class="screen">
+<!-- DASHBOARD -->
+
+<div class="screen" id="garage">
+
  <h1>AS RIDING</h1>
  <div class="subtitle">HIGHWAY MOTORCYCLE ADVENTURE</div>
+
  <h3>SELECT YOUR VEHICLE</h3>
 
  <div class="bikes">
+
   <button class="bike selected" data-bike="Scooty">
    <span class="emoji">🛵</span>
    TVS SCOOTY
   </button>
+
   <button class="bike" data-bike="Enfield">
    <span class="emoji">🏍️</span>
    ROYAL ENFIELD
   </button>
+
   <button class="bike" data-bike="KTM">
    <span class="emoji">🏍️</span>
    KTM
   </button>
+
  </div>
 
- <h3>CAMERA SELECTION</h3>
- <select id="startCamera" style="padding:12px;border-radius:8px">
+ <h3>SELECT CAMERA</h3>
+
+ <select id="startCamera">
   <option value="third">Third Person Camera</option>
   <option value="first">First Person Camera</option>
  </select>
 
- <br>
+ <br><br>
+
  <button class="primary" id="start">START RIDE</button>
+
  <p class="small">MAXIMUM SPEED: 180 KM/H</p>
+ <p class="small">RIDE • OVERTAKE • SURVIVE</p>
+
 </div>
 
-<!-- GAME -->
+<!-- GAME CANVAS -->
+
 <div id="game">
  <canvas id="canvas"></canvas>
 </div>
 
-<!-- GAME HUD -->
+<!-- HUD -->
+
 <div id="hud">
+
  <div class="top">
+
   <div class="info">
    <div id="speed">0</div>
    <div class="small">KM/H</div>
@@ -150,170 +213,593 @@ canvas{width:100%;height:100%;display:block}
 
   <div class="info">
    <div id="environment">CITY HIGHWAY</div>
-   <div class="small" id="bikeName">MOTORCYCLE</div>
+   <div class="small" id="bikeName">SCOOTY</div>
   </div>
 
   <button id="camera">THIRD PERSON</button>
+  <button id="motion">ENABLE TILT</button>
+
  </div>
 
- <div id="speedbar">MAX 180 KM/H</div>
+ <div id="distance">DISTANCE: 0 M</div>
 
  <div id="controls">
+
+  <button class="control" id="left">◀<br>LEFT</button>
+
   <button class="control" id="accel">▲<br>ACCELERATE</button>
+
   <button class="control" id="brake">▼<br>BRAKE</button>
+
   <button class="control" id="sudden">■<br>SUDDEN BRAKE</button>
+
+  <button class="control" id="right">▶<br>RIGHT</button>
+
+  <button class="control" id="horn">📢<br>HORN</button>
+
  </div>
+
 </div>
 
 <!-- GAME OVER -->
-<div id="over" class="screen">
+
+<div class="screen" id="over">
+
  <h1>AS RIDING</h1>
  <h2>GAME OVER</h2>
+
  <p>YOUR MOTORCYCLE COLLIDED WITH TRAFFIC.</p>
+
+ <p id="finalDistance">DISTANCE: 0 M</p>
+
  <button class="primary" id="restart">RESTART RIDE</button>
- <button id="home" style="padding:12px;margin-top:12px;border-radius:8px">
+
+ <button id="home" style="padding:12px;border-radius:8px">
   MAIN MENU
  </button>
+
 </div>
 
 <script>
-"use strict";
 
-/* =========================
-   AS RIDING GAME ENGINE
-========================= */
+/* ==================================
+   AS RIDING - GAME ENGINE
+================================== */
+
+"use strict";
 
 const canvas=document.getElementById("canvas");
 const ctx=canvas.getContext("2d");
 
-let W=0,H=0,DPR=1;
+let W=innerWidth;
+let H=innerHeight;
+let DPR=1;
 
 function resize(){
+
  W=innerWidth;
  H=innerHeight;
+
  DPR=Math.min(devicePixelRatio||1,2);
+
  canvas.width=W*DPR;
  canvas.height=H*DPR;
+
  ctx.setTransform(DPR,0,0,DPR,0,0);
+
 }
-addEventListener("resize",resize);
+
+window.addEventListener("resize",resize);
 resize();
 
-/* GAME VARIABLES */
+/* GAME STATE */
 
 let selectedBike="Scooty";
 let camera="third";
+
 let speed=0;
 let distance=0;
 let roadMove=0;
+
 let playerLane=0;
+let steering=0;
+
 let vehicles=[];
+
 let environment="CITY";
 let environmentTimer=0;
+
 let spawnTimer=0;
+
 let gameRunning=false;
 let lastTime=0;
 
+let crashHandled=false;
+
 const environments=[
- "CITY","RURAL","FOREST","DESERT"
+ "CITY",
+ "RURAL",
+ "FOREST",
+ "DESERT"
 ];
 
 const vehicleTypes=[
- "CAR","TRUCK","BUS"
+ "CAR",
+ "TRUCK",
+ "BUS"
 ];
 
 const vehicleColors=[
- "#d94b3e","#e5e5e5","#396d9c",
- "#c5a33e","#545d61"
+ "#d94b3e",
+ "#eeeeee",
+ "#396d9c",
+ "#c5a33e",
+ "#545d61"
 ];
 
 const input={
  accel:false,
  brake:false,
- sudden:false
+ sudden:false,
+ left:false,
+ right:false
 };
 
-/* VEHICLE SELECTION */
+/* ==================================
+   VEHICLE SELECTION
+================================== */
 
 document.querySelectorAll(".bike").forEach(button=>{
+
  button.addEventListener("click",()=>{
-  document.querySelectorAll(".bike").forEach(b=>
-   b.classList.remove("selected")
-  );
+
+  document.querySelectorAll(".bike").forEach(b=>{
+   b.classList.remove("selected");
+  });
+
   button.classList.add("selected");
+
   selectedBike=button.dataset.bike;
+
  });
+
 });
 
-/* TOUCH CONTROLS */
+/* ==================================
+   TOUCH BUTTONS
+================================== */
 
 function setupControl(id,key){
+
  const button=document.getElementById(id);
 
- button.addEventListener("pointerdown",event=>{
-  event.preventDefault();
+ button.addEventListener("pointerdown",e=>{
+
+  e.preventDefault();
+
   input[key]=true;
-  button.setPointerCapture(event.pointerId);
+
+  try{
+   button.setPointerCapture(e.pointerId);
+  }catch(error){}
+
  });
 
- const release=()=>{
+ function release(){
   input[key]=false;
- };
+ }
 
  button.addEventListener("pointerup",release);
  button.addEventListener("pointercancel",release);
  button.addEventListener("lostpointercapture",release);
+
 }
 
 setupControl("accel","accel");
 setupControl("brake","brake");
 setupControl("sudden","sudden");
+setupControl("left","left");
+setupControl("right","right");
 
-/* KEYBOARD CONTROLS */
+/* ==================================
+   KEYBOARD CONTROLS
+================================== */
 
 document.addEventListener("keydown",e=>{
+
  if(e.key==="ArrowUp"||e.key==="w")
   input.accel=true;
 
  if(e.key==="ArrowDown"||e.key==="s")
   input.brake=true;
 
+ if(e.key==="ArrowLeft"||e.key==="a")
+  input.left=true;
+
+ if(e.key==="ArrowRight"||e.key==="d")
+  input.right=true;
+
  if(e.key===" "||e.key==="Shift")
   input.sudden=true;
+
 });
 
 document.addEventListener("keyup",e=>{
+
  if(e.key==="ArrowUp"||e.key==="w")
   input.accel=false;
 
  if(e.key==="ArrowDown"||e.key==="s")
   input.brake=false;
 
+ if(e.key==="ArrowLeft"||e.key==="a")
+  input.left=false;
+
+ if(e.key==="ArrowRight"||e.key==="d")
+  input.right=false;
+
  if(e.key===" "||e.key==="Shift")
   input.sudden=false;
+
 });
 
-/* START AND RESTART */
+/* ==================================
+   MOBILE MOTION CONTROLS
+================================== */
+
+let tiltEnabled=false;
+let tiltValue=0;
+
+let shakeSteer=0;
+let shakeUntil=0;
+
+function clamp(value,min,max){
+ return Math.max(min,Math.min(max,value));
+}
+
+window.addEventListener("deviceorientation",e=>{
+
+ if(!tiltEnabled || e.gamma===null) return;
+
+ tiltValue=clamp(e.gamma/30,-1,1);
+
+});
+
+window.addEventListener("devicemotion",e=>{
+
+ if(!tiltEnabled) return;
+
+ const a=e.accelerationIncludingGravity;
+
+ if(!a || a.x===null) return;
+
+ const movement=Math.abs(a.x);
+
+ if(movement>6){
+
+  shakeSteer=clamp(a.x/9,-1,1);
+
+  shakeUntil=Date.now()+300;
+
+ }
+
+});
+
+async function enableMotion(){
+
+ try{
+
+  if(typeof DeviceOrientationEvent==="undefined"){
+   alert("Your browser does not support motion sensors.");
+   return;
+  }
+
+  if(typeof DeviceOrientationEvent.requestPermission==="function"){
+
+   const result=await DeviceOrientationEvent.requestPermission();
+
+   if(result!=="granted"){
+    alert("Motion permission was not granted.");
+    return;
+   }
+
+  }
+
+  if(typeof DeviceMotionEvent!=="undefined" &&
+     typeof DeviceMotionEvent.requestPermission==="function"){
+
+   const result=await DeviceMotionEvent.requestPermission();
+
+   if(result!=="granted"){
+    alert("Motion permission was not granted.");
+    return;
+   }
+
+  }
+
+  tiltEnabled=true;
+
+  document.getElementById("motion").textContent="TILT: ON";
+
+ }catch(error){
+
+  alert("Unable to activate motion controls. Check browser permissions.");
+
+ }
+
+}
+
+document.getElementById("motion").onclick=enableMotion;
+
+/* ==================================
+   AUDIO ENGINE
+================================== */
+
+let audioContext=null;
+
+let engineOsc=null;
+let engineGain=null;
+let engineFilter=null;
+
+let hornOscillators=[];
+
+function initAudio(){
+
+ const AudioClass=
+ window.AudioContext||window.webkitAudioContext;
+
+ if(!AudioClass)return;
+
+ if(audioContext){
+
+  if(audioContext.state==="suspended"){
+   audioContext.resume();
+  }
+
+  return;
+
+ }
+
+ audioContext=new AudioClass();
+
+ engineOsc=audioContext.createOscillator();
+ engineGain=audioContext.createGain();
+ engineFilter=audioContext.createBiquadFilter();
+
+ engineOsc.type="sawtooth";
+ engineOsc.frequency.value=45;
+
+ engineFilter.type="lowpass";
+ engineFilter.frequency.value=400;
+
+ engineGain.gain.value=0.0001;
+
+ engineOsc.connect(engineFilter);
+ engineFilter.connect(engineGain);
+ engineGain.connect(audioContext.destination);
+
+ engineOsc.start();
+
+}
+
+/* ENGINE SOUND */
+
+function updateEngineSound(){
+
+ if(!audioContext||!engineOsc)return;
+
+ const now=audioContext.currentTime;
+
+ engineOsc.frequency.setTargetAtTime(
+  45+speed*1.05,
+  now,
+  0.08
+ );
+
+ engineFilter.frequency.setTargetAtTime(
+  300+speed*9,
+  now,
+  0.1
+ );
+
+ engineGain.gain.setTargetAtTime(
+  gameRunning ? 0.018+speed/180*0.035 : 0.0001,
+  now,
+  0.1
+ );
+
+}
+
+/* HORN */
+
+function hornStart(){
+
+ initAudio();
+
+ if(!audioContext||hornOscillators.length)return;
+
+ [420,520].forEach(freq=>{
+
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+
+  osc.type="square";
+  osc.frequency.value=freq;
+
+  gain.gain.value=0.035;
+
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+
+  osc.start();
+
+  hornOscillators.push({osc,gain});
+
+ });
+
+}
+
+function hornStop(){
+
+ if(!audioContext)return;
+
+ hornOscillators.forEach(item=>{
+
+  item.gain.gain.setTargetAtTime(
+   0,
+   audioContext.currentTime,
+   0.03
+  );
+
+  item.osc.stop(audioContext.currentTime+0.15);
+
+ });
+
+ hornOscillators=[];
+
+}
+
+const hornButton=document.getElementById("horn");
+
+hornButton.addEventListener("pointerdown",e=>{
+
+ e.preventDefault();
+ hornStart();
+
+});
+
+["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
+
+ hornButton.addEventListener(event,hornStop);
+
+});
+
+/* BRAKE SOUND */
+
+function brakeSound(){
+
+ initAudio();
+
+ if(!audioContext)return;
+
+ const osc=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+
+ const now=audioContext.currentTime;
+
+ osc.type="triangle";
+
+ osc.frequency.setValueAtTime(300,now);
+
+ osc.frequency.exponentialRampToValueAtTime(
+  75,now+0.25
+ );
+
+ gain.gain.setValueAtTime(0.045,now);
+
+ gain.gain.exponentialRampToValueAtTime(
+  0.001,now+0.28
+ );
+
+ osc.connect(gain);
+ gain.connect(audioContext.destination);
+
+ osc.start();
+ osc.stop(now+0.3);
+
+}
+
+document.getElementById("brake").addEventListener(
+ "pointerdown",brakeSound
+);
+
+document.getElementById("sudden").addEventListener(
+ "pointerdown",brakeSound
+);
+
+/* ACCIDENT SOUND */
+
+function accidentSound(){
+
+ if(!audioContext)return;
+
+ const duration=0.5;
+
+ const buffer=audioContext.createBuffer(
+  1,
+  audioContext.sampleRate*duration,
+  audioContext.sampleRate
+ );
+
+ const data=buffer.getChannelData(0);
+
+ for(let i=0;i<data.length;i++){
+
+  data[i]=(Math.random()*2-1)*(1-i/data.length);
+
+ }
+
+ const source=audioContext.createBufferSource();
+ const gain=audioContext.createGain();
+ const filter=audioContext.createBiquadFilter();
+
+ source.buffer=buffer;
+
+ filter.type="lowpass";
+ filter.frequency.value=500;
+
+ gain.gain.setValueAtTime(
+  0.3,audioContext.currentTime
+ );
+
+ gain.gain.exponentialRampToValueAtTime(
+  0.001,audioContext.currentTime+duration
+ );
+
+ source.connect(filter);
+ filter.connect(gain);
+ gain.connect(audioContext.destination);
+
+ source.start();
+
+}
+
+/* ==================================
+   START GAME
+================================== */
+
+function resetInput(){
+
+ Object.keys(input).forEach(key=>{
+  input[key]=false;
+ });
+
+}
 
 function startGame(){
 
- camera=document.getElementById("startCamera").value;
+ initAudio();
 
  speed=0;
  distance=0;
  roadMove=0;
+
  playerLane=0;
+ steering=0;
 
  vehicles=[];
+
  environment="CITY";
  environmentTimer=0;
  spawnTimer=1;
 
- input.accel=false;
- input.brake=false;
- input.sudden=false;
+ crashHandled=false;
+
+ resetInput();
 
  gameRunning=true;
+
+ camera=document.getElementById("startCamera").value;
 
  document.getElementById("garage").style.display="none";
  document.getElementById("over").style.display="none";
@@ -323,99 +809,125 @@ function startGame(){
  document.getElementById("bikeName").textContent=
  selectedBike.toUpperCase();
 
+ document.getElementById("environment").textContent=
+ "CITY HIGHWAY";
+
  updateCameraLabel();
+
 }
 
 document.getElementById("start").onclick=startGame;
 document.getElementById("restart").onclick=startGame;
 
-document.getElementById("home").onclick=()=>{
- gameRunning=false;
- document.getElementById("over").style.display="none";
- document.getElementById("hud").style.display="none";
- document.getElementById("game").style.display="none";
- document.getElementById("garage").style.display="flex";
-};
-
-/* CAMERA */
+/* ==================================
+   CAMERA
+================================== */
 
 function updateCameraLabel(){
+
  document.getElementById("camera").textContent=
  camera==="third"?"THIRD PERSON":"FIRST PERSON";
+
 }
 
 document.getElementById("camera").onclick=()=>{
+
  camera=camera==="third"?"first":"third";
+
  updateCameraLabel();
+
 };
 
-/* DRAWING UTILITIES */
+/* ==================================
+   DRAWING UTILITIES
+================================== */
+
+function rect(x,y,w,h,color){
+
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,w,h);
+
+}
 
 function polygon(points,color){
+
  ctx.fillStyle=color;
+
  ctx.beginPath();
 
  points.forEach((p,i)=>{
+
   if(i===0)ctx.moveTo(p[0],p[1]);
   else ctx.lineTo(p[0],p[1]);
+
  });
 
  ctx.closePath();
  ctx.fill();
+
 }
 
-function rect(x,y,w,h,color){
- ctx.fillStyle=color;
- ctx.fillRect(x,y,w,h);
-}
-
-/* BACKGROUND */
+/* ==================================
+   ENVIRONMENT BACKGROUNDS
+================================== */
 
 function drawBackground(){
 
- let sky=ctx.createLinearGradient(0,0,0,H*.6);
+ let sky=ctx.createLinearGradient(0,0,0,H*.65);
 
  if(environment==="DESERT"){
-  sky.addColorStop(0,"#e5a15d");
-  sky.addColorStop(1,"#f1d5a1");
+
+  sky.addColorStop(0,"#e3a05e");
+  sky.addColorStop(1,"#f4d9a7");
+
  }else{
+
   sky.addColorStop(0,"#68b6d0");
-  sky.addColorStop(1,"#d9d5a9");
+  sky.addColorStop(1,"#d9e0bd");
+
  }
 
  rect(0,0,W,H,sky);
 
  let ground={
-  CITY:"#7a8988",
+
+  CITY:"#818b87",
   RURAL:"#78a957",
   FOREST:"#285c39",
   DESERT:"#c59b5d"
+
  }[environment];
 
  rect(0,H*.48,W,H*.52,ground);
 
- /* CITY */
+ /* CITY BUILDINGS */
 
  if(environment==="CITY"){
 
   for(let i=0;i<20;i++){
 
    let x=i*W/19;
+
    let bh=65+(i*43%135);
 
    rect(
-    x,H*.48-bh,W/20,bh,
+    x,H*.48-bh,
+    W/20,bh,
     ["#677b82","#a08c78","#69726d"][i%3]
    );
 
    for(let y=H*.48-bh+12;y<H*.48-10;y+=23){
-    rect(x+8,y,6,9,"#f3d98b");
-    rect(x+22,y,6,9,"#f3d98b");
+
+    rect(x+5,y,6,9,"#f3d98b");
+    rect(x+17,y,6,9,"#f3d98b");
+
    }
+
   }
+
  }
 
- /* RURAL */
+ /* RURAL TREES */
 
  if(environment==="RURAL"){
 
@@ -424,12 +936,15 @@ function drawBackground(){
    let x=i*W/15;
 
    ctx.fillStyle="#477638";
+
    ctx.beginPath();
    ctx.arc(x,H*.45,22,0,Math.PI*2);
    ctx.fill();
 
    rect(x-4,H*.45,8,30,"#62432c");
+
   }
+
  }
 
  /* FOREST */
@@ -447,29 +962,37 @@ function drawBackground(){
    ],i%2?"#174a2c":"#286a3c");
 
    rect(x-4,H*.43,8,45,"#563b28");
+
   }
+
  }
 
  /* DESERT */
 
  if(environment==="DESERT"){
 
-  for(let i=0;i<8;i++){
+  for(let i=0;i<9;i++){
 
    ctx.fillStyle="#b78a50";
+
    ctx.beginPath();
 
    ctx.ellipse(
-    i*W/7,H*.48,
+    i*W/8,H*.48,
     90,25,0,0,Math.PI*2
    );
 
    ctx.fill();
+
   }
+
  }
+
 }
 
-/* HIGHWAY */
+/* ==================================
+   HIGHWAY
+================================== */
 
 function drawRoad(){
 
@@ -489,18 +1012,26 @@ function drawRoad(){
   let z=((i/18+roadMove)%1);
 
   let y=horizon+z*z*(bottom-horizon);
+
   let width=W*(.08+.41*z);
 
   if(i%2===0){
+
    rect(cx-2,y,4,3+z*25,"#f4e7c6");
+
   }
 
   rect(cx-width-3,y,4+z*4,4+z*12,"#e8d9ae");
+
   rect(cx+width,y,4+z*4,4+z*12,"#e8d9ae");
+
  }
+
 }
 
-/* TRAFFIC VEHICLES */
+/* ==================================
+   TRAFFIC VEHICLES
+================================== */
 
 function drawCar(x,y,s,color){
 
@@ -517,13 +1048,17 @@ function drawCar(x,y,s,color){
 
  rect(x-16*s,y,8*s,8*s,"#151515");
  rect(x+9*s,y,8*s,8*s,"#151515");
+
 }
 
 function drawTruck(x,y,s){
 
  rect(x-24*s,y-47*s,48*s,48*s,"#b7b7b0");
+
  rect(x-22*s,y-19*s,44*s,18*s,"#396d8a");
+
  drawCar(x,y,s,"#aaa9a3");
+
 }
 
 function drawBus(x,y,s){
@@ -531,11 +1066,20 @@ function drawBus(x,y,s){
  rect(x-25*s,y-50*s,50*s,51*s,"#e0b84f");
 
  for(let i=0;i<4;i++){
-  rect(x-20*s+i*11*s,y-43*s,8*s,15*s,"#9bc8d1");
+
+  rect(
+   x-20*s+i*11*s,
+   y-43*s,
+   8*s,
+   15*s,
+   "#9bc8d1"
+  );
+
  }
 
  rect(x-19*s,y-5*s,10*s,9*s,"#171717");
  rect(x+10*s,y-5*s,10*s,9*s,"#171717");
+
 }
 
 function drawTraffic(){
@@ -551,16 +1095,26 @@ function drawTraffic(){
   let s=.25+z*1.15;
 
   if(v.type==="TRUCK"){
+
    drawTruck(x,y,s);
+
   }else if(v.type==="BUS"){
+
    drawBus(x,y,s);
+
   }else{
+
    drawCar(x,y,s,v.color);
+
   }
+
  });
+
 }
 
-/* MOTORCYCLE */
+/* ==================================
+   PLAYER MOTORCYCLE
+================================== */
 
 function drawBike(){
 
@@ -582,6 +1136,7 @@ function drawBike(){
 
   ctx.strokeStyle="#aaa";
   ctx.lineWidth=12;
+
   ctx.beginPath();
 
   ctx.moveTo(W*.29,H*.87);
@@ -596,53 +1151,65 @@ function drawBike(){
   rect(W*.46,H*.925,W*.08,25,"#111");
 
   return;
+
  }
 
- /* THIRD PERSON MOTORCYCLE */
+ /* THIRD PERSON */
 
  ctx.save();
+
  ctx.translate(x,y);
  ctx.scale(s,s);
 
  [-22,22].forEach(wx=>{
 
   ctx.fillStyle="#171717";
+
   ctx.beginPath();
   ctx.arc(wx,0,17,0,Math.PI*2);
   ctx.fill();
 
   ctx.strokeStyle="#aaa";
   ctx.lineWidth=2;
+
   ctx.beginPath();
   ctx.arc(wx,0,11,0,Math.PI*2);
   ctx.stroke();
+
  });
 
  let color=
- selectedBike==="KTM"?"#ed7820":
- selectedBike==="Enfield"?"#315a44":"#d2d5d1";
+  selectedBike==="KTM"?"#ed7820":
+  selectedBike==="Enfield"?"#315a44":
+  "#d2d5d1";
 
  ctx.strokeStyle=color;
  ctx.lineWidth=6;
+
  ctx.beginPath();
 
  ctx.moveTo(-22,0);
  ctx.lineTo(-7,-25);
  ctx.lineTo(22,0);
  ctx.lineTo(-22,0);
+
  ctx.stroke();
 
  rect(-9,-42,19,25,color);
 
  ctx.fillStyle="#252a2c";
+
  ctx.beginPath();
  ctx.arc(0,-49,10,0,Math.PI*2);
  ctx.fill();
 
  ctx.restore();
+
 }
 
-/* RANDOM ENVIRONMENT CHANGE */
+/* ==================================
+   RANDOM ENVIRONMENTS
+================================== */
 
 function changeEnvironment(){
 
@@ -654,21 +1221,26 @@ function changeEnvironment(){
 
  document.getElementById("environment").textContent=
  environment+" HIGHWAY";
+
 }
 
-/* SPAWN TRAFFIC */
+/* ==================================
+   TRAFFIC GENERATION
+================================== */
 
 function spawnVehicle(){
 
- let lanes=[-.7,-.35,.35,.7];
+ const lanes=[-.7,-.35,.35,.7];
 
- let lane=lanes[Math.floor(Math.random()*lanes.length)];
+ const lane=lanes[
+  Math.floor(Math.random()*lanes.length)
+ ];
 
- let type=vehicleTypes[
+ const type=vehicleTypes[
   Math.floor(Math.random()*vehicleTypes.length)
  ];
 
- let color=vehicleColors[
+ const color=vehicleColors[
   Math.floor(Math.random()*vehicleColors.length)
  ];
 
@@ -676,81 +1248,154 @@ function spawnVehicle(){
   lane:lane,
   z:0,
   type:type,
-  color:color
+  color:color,
+  passed:false
  });
+
 }
 
-/* GAME OVER */
+/* ==================================
+   GAME OVER
+================================== */
 
 function endGame(){
 
+ if(!gameRunning||crashHandled)return;
+
+ crashHandled=true;
  gameRunning=false;
+
  speed=0;
 
- input.accel=false;
- input.brake=false;
- input.sudden=false;
+ resetInput();
+
+ hornStop();
+
+ if(audioContext&&engineGain){
+
+  engineGain.gain.setTargetAtTime(
+   0.0001,audioContext.currentTime,0.04
+  );
+
+ }
+
+ accidentSound();
+
+ document.getElementById("finalDistance").textContent=
+ "DISTANCE: "+Math.floor(distance)+" M";
 
  document.getElementById("over").style.display="flex";
+
 }
 
-/* GAME UPDATE */
+/* ==================================
+   UPDATE GAME
+================================== */
 
 function update(dt){
 
  if(!gameRunning)return;
 
- /* SPEED */
+ /* SPEED CONTROL */
 
  if(input.accel){
+
   speed=Math.min(180,speed+75*dt);
+
  }else{
-  speed=Math.max(45,speed-13*dt);
+
+  speed=Math.max(0,speed-13*dt);
+
  }
 
  if(input.brake){
+
   speed=Math.max(0,speed-75*dt);
+
  }
 
  if(input.sudden){
+
   speed=Math.max(0,speed-240*dt);
+
  }
+
+ /* STEERING */
+
+ let targetSteering=0;
+
+ if(tiltEnabled){
+
+  targetSteering=tiltValue;
+
+  if(Date.now()<shakeUntil){
+
+   targetSteering=shakeSteer;
+
+  }
+
+ }
+
+ if(input.left)targetSteering=-1;
+ if(input.right)targetSteering=1;
+
+ steering+=(targetSteering-steering)*Math.min(1,dt*5);
+
+ playerLane+=steering*dt*1.15;
+
+ playerLane=clamp(playerLane,-.85,.85);
+
+ /* DISTANCE AND ROAD */
 
  distance+=speed*dt/3.6;
 
- roadMove=(roadMove+dt*(speed/55))%1;
+ roadMove=(roadMove+dt*(.12+speed/55))%1;
 
- /* RANDOM ENVIRONMENTS */
+ /* ENVIRONMENT CHANGES */
 
  environmentTimer+=dt;
 
- if(environmentTimer>18){
+ if(environmentTimer>18+Math.random()*7){
+
   changeEnvironment();
   environmentTimer=0;
+
  }
 
- /* VEHICLE GENERATION */
+ /* TRAFFIC GENERATION */
 
  spawnTimer-=dt;
 
  if(spawnTimer<=0){
+
   spawnVehicle();
-  spawnTimer=1.2+Math.random()*1.4;
+
+  spawnTimer=1.2+Math.random()*1.3;
+
  }
 
- /* TRAFFIC MOVEMENT AND COLLISION */
+ /* TRAFFIC MOVEMENT */
 
  vehicles.forEach(v=>{
 
-  v.z+=dt*(.08+speed/380);
+  v.z+=dt*(.13+speed/330);
+
+  /* COLLISION DETECTION */
 
   if(
-   v.z>.80 &&
-   v.z<1.02 &&
-   Math.abs(v.lane-playerLane)<.30
+   v.z>.82 &&
+   v.z<1.03 &&
+   Math.abs(v.lane-playerLane)<.24
   ){
+
    endGame();
+
   }
+
+  if(v.z>1.02){
+   v.passed=true;
+  }
+
  });
 
  vehicles=vehicles.filter(v=>v.z<1.15);
@@ -759,9 +1404,17 @@ function update(dt){
 
  document.getElementById("speed").textContent=
  Math.round(speed);
+
+ document.getElementById("distance").textContent=
+ "DISTANCE: "+Math.floor(distance)+" M";
+
+ updateEngineSound();
+
 }
 
-/* RENDER */
+/* ==================================
+   RENDER GAME
+================================== */
 
 function render(){
 
@@ -769,9 +1422,12 @@ function render(){
  drawRoad();
  drawTraffic();
  drawBike();
+
 }
 
-/* MAIN LOOP */
+/* ==================================
+   MAIN ANIMATION LOOP
+================================== */
 
 function loop(time){
 
@@ -780,14 +1436,36 @@ function loop(time){
  lastTime=time;
 
  if(document.getElementById("game").style.display==="block"){
+
   update(dt);
   render();
+
  }
 
  requestAnimationFrame(loop);
+
 }
 
 requestAnimationFrame(loop);
+
+/* ==================================
+   HOME BUTTON
+================================== */
+
+document.getElementById("home").onclick=()=>{
+
+ gameRunning=false;
+
+ hornStop();
+
+ resetInput();
+
+ document.getElementById("over").style.display="none";
+ document.getElementById("hud").style.display="none";
+ document.getElementById("game").style.display="none";
+ document.getElementById("garage").style.display="flex";
+
+};
 
 </script>
 </body>
